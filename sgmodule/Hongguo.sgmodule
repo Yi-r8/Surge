@@ -3,7 +3,7 @@
 #!author=小慧 (魔改自 许舟)
 #!homepage=https://github.com/Yi-r8/Surge/blob/main/sgmodule/Hongguo.sgmodule
 #!category=去广告
-#!version=1.2.3
+#!version=1.2.4
 #!openUrl=https://apps.apple.com/cn/app/id6451407032
 # ============================================================
 # 红果短剧（com.phoenix.video / hongguoduanju.com）去广告模块
@@ -52,19 +52,11 @@ DOMAIN-WILDCARD,api*-normal.fqnovel.com,DIRECT,extended-matching
 DOMAIN-WILDCARD,api*-normal-*.fqnovel.com,DIRECT,extended-matching
 
 # ============ ③ 穿山甲 / Pangle 广告 SDK ============
-# 2026-12-09：删了下面两条。pangolin-sdk-toutiao.com 是穿山甲 SDK 的统一入口，
-# 抖音系所有 App 共用，拦了它豆包的广告视频会一直转圈播不出来（模块关掉就能播、
-# 开回来又不行，实测确认）。iOS 上没有按 App 分流的办法（PROCESS-NAME 只在 Mac
-# 上有效），所以这个共用入口不能拦；广告填充接口还在下面拦着，红果广告照样去不掉。
-# 一条 pangolin 家族关键词覆盖 sdk / dsp / api-access / log-api 全部子域
-DOMAIN-KEYWORD,pglstatp-toutiao,REJECT,extended-matching,pre-matching
-# 补充：SDK 直连入口与联盟接口（原 pangolin 关键词不含 toutiao 后缀这族）
-DOMAIN-SUFFIX,pangle.io,REJECT,extended-matching,pre-matching
-DOMAIN-SUFFIX,ad.pangle.cn,REJECT,extended-matching,pre-matching
-DOMAIN-SUFFIX,ad.pangolin.cn,REJECT,extended-matching,pre-matching
-DOMAIN-SUFFIX,i18n-pglstatp.com,REJECT,extended-matching,pre-matching
-# 联盟 SDK 通用关键字（广告位请求都在这个路径下）
-DOMAIN-KEYWORD,ad-union-sdk,REJECT,extended-matching,pre-matching
+# 这一节故意留空：穿山甲是抖音系所有 App 共用的广告 SDK，拦它的任何端点
+# （sdk 入口、填充、统计）都会让豆包的广告视频一直转圈播不出来，2026-12-09
+# 和 12-11 两次模块开/关对照实测确认。iOS 上没有按 App 分流的办法
+# （PROCESS-NAME 只在 Mac 上有效），所以整族都不能拦，红果的穿山甲广告
+# 只能靠下面 ③b 的红果专属广告域压。
 
 # ============ ③b 红果自身广告域（App 专属，不影响正片 CDN）============
 DOMAIN-SUFFIX,hongguoapp.com,REJECT,extended-matching,pre-matching
