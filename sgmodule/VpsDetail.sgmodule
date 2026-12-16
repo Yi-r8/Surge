@@ -1,0 +1,13 @@
+#!name=VPS 详情
+#!desc=新加坡华为 + 香港阿里两台 VPS 状态面板: 运行时间 / CPU / 负载 / 内存 / 磁盘 / 本月流量, 每 5 分钟自动刷新, 点击面板可手动刷新。参数填两台服务器 IP 和状态接口令牌。
+#!author=小慧
+#!homepage=https://github.com/Yi-r8/Surge
+#!category=工具
+#!system=ios
+#!arguments=sg:新加坡IP,hk:香港IP,token:令牌
+
+[Panel]
+VPS 详情 = title="VPS 详情",content="点击刷新获取详情",style=info,script-name=vps-detail,update-interval=300
+
+[Script]
+vps-detail = type=generic,timeout=20,argument=sg={{{sg}}}&hk={{{hk}}}&token={{{token}}},script-path=https://raw.githubusercontent.com/Yi-r8/Surge/main/scripts/vps-detail.js
