@@ -1,7 +1,13 @@
 # Apple Intelligence · 走美国节点（AIGC）
-# 用途：资格校验、私有云计算（PCC）、扩展服务
-# 注意：Siri 核心语音不在此列，见 Siri.list（必须直连）
-# 更新：2026-11-17
+# 用途：Siri AI 接口、资格校验、私有云计算（PCC）、扩展服务
+# 场景：iOS 27.3+ 仅改 RegionCode=LL 保留 CH/A、繁体中文（台湾）Siri AI
+# 更新：2026-12-23
+
+# Siri AI 核心接口（原 Siri.list 直连，繁体中文 Siri AI 需走美国代理）
+DOMAIN-SUFFIX,guzzoni.apple.com
+DOMAIN-SUFFIX,siri.apple.com
+DOMAIN-SUFFIX,smoot.apple.com
+DOMAIN,api-siri-prod.apple.com
 
 # 资格校验
 DOMAIN,gspe1-ssl.ls.apple.com
@@ -12,12 +18,14 @@ DOMAIN-SUFFIX,apple-relay.cloudflare.com
 DOMAIN-SUFFIX,apple-relay.fastly-edge.com
 DOMAIN-SUFFIX,apple-relay.akamaized.net
 DOMAIN-SUFFIX,apple-relay.mask.apple-dns.net
+DOMAIN,apple-carry-relay.cloudflare.com
 DOMAIN-SUFFIX,cp4.cloudflare.com
 
 # PCC 与相册高质量消除（AppleFlow）
 DOMAIN-SUFFIX,issuer.apple.com
 DOMAIN-SUFFIX,ropes.apple.com
 DOMAIN,mask-api.icloud.com
+DOMAIN,mask-api.fe2.apple-dns.net
 DOMAIN,mask-h2.icloud.com
 DOMAIN-SUFFIX,mask.icloud.com
 DOMAIN,ss-cleanup-proxy-prod.us-east-1m.app.apple.com
