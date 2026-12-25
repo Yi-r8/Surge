@@ -70,7 +70,39 @@ function handleGroups(data) {
       var nodes = members.filter(isRealNode).map(function (m) { return m.name; });
       var skipped = members.length - nodes.length;
       if (!nodes.length) return finishWithCache("组「" + args.group + "」里没有可测节点");
-      runBatch(nodes, skipped);
+      fetchIdentifiers(nodes, skipped);
+}
+
+// policy-path 外部组节点不能用名字引用，$httpClient policy 须传 identifier（官方文档）
+function fetchIdentifiers(nodes, skipped) {
+  function done(map) { runBatch(nodes, skipped, map || {}); }
+  function build(data) {
+    var map = {};
+    var list = data && data["external-policies"];
+    if (list && list.length) {
+      list.forEach(function (e) {
+        if (e && e.name && e.identifier && e.group === args.group) map[e.name] = e.identifier;
+      });
+    }
+    return map;
+  }
+  if (typeof $httpAPI !== "undefined") {
+    // $httpAPI GET 的 body 会转成 query string
+    return $httpAPI("GET", "/v1/policies", { include_external: "true" }, function (data) {
+      done(build(data && typeof data === "object" ? data : null));
+    });
+  }
+  if (!args.key) return done({});
+  $httpClient.get(
+    { url: "http://127.0.0.1:6170/v1/policies?include_external=true",
+      headers: { Accept: "application/json", "X-Key": args.key },
+      timeout: 8, policy: "DIRECT", "auto-cookie": false },
+    function (error, response, body) {
+      var data = null;
+      if (!error) { try { data = JSON.parse(body); } catch (e) {} }
+      done(build(data));
+    }
+  );
 }
 
 // 过滤规则：子组、DIRECT/REJECT 等内置项、信息伪节点都不测
@@ -85,7 +117,7 @@ function isRealNode(m) {
   return true;
 }
 
-function runBatch(nodes, skipped) {
+function runBatch(nodes, skipped, idMap) {
   var results = [];
   var index = 0;
   var running = 0;
@@ -97,7 +129,7 @@ function runBatch(nodes, skipped) {
         running += 1;
         // 节点间错峰启动，减轻 ippure 限流
         setTimeout(function () {
-          testNode(name, function (r) {
+          testNode(name, (idMap && idMap[name]) || name, function (r) {
             results.push(r);
             running -= 1;
             if (results.length >= nodes.length) finish(results, skipped);
@@ -111,20 +143,20 @@ function runBatch(nodes, skipped) {
   next();
 }
 
-function testNode(name, cb) {
-  getJSON("https://my.ippure.com/v1/info", name, function (ippure) {
+function testNode(name, policyRef, cb) {
+  getJSON("https://my.ippure.com/v1/info", policyRef, function (ippure) {
     var ip = ippure && ippure.ip ? String(ippure.ip) : "";
     if (!ip) {
-      return getJSON("https://api.ipquery.io/?format=json", name, function (iq) {
+      return getJSON("https://api.ipquery.io/?format=json", policyRef, function (iq) {
         if (!iq || !iq.ip) return cb({ name: name, ip: "", verdicts: [], score: null });
-        queryOthers(name, String(iq.ip), null, iq, cb);
+        queryOthers(name, policyRef, String(iq.ip), null, iq, cb);
       });
     }
-    queryOthers(name, ip, ippure, null, cb);
+    queryOthers(name, policyRef, ip, ippure, null, cb);
   });
 }
 
-function queryOthers(name, ip, ippure, ipquerySelf, cb) {
+function queryOthers(name, policyRef, ip, ippure, ipquerySelf, cb) {
   var pending = 2;
   var ipapi = null;
   var ipquery = ipquerySelf || null;
@@ -138,7 +170,7 @@ function queryOthers(name, ip, ippure, ipquerySelf, cb) {
   getJSON(
     "http://ip-api.com/json/" + encodeURIComponent(ip) +
       "?fields=status,proxy,hosting,mobile,query",
-    name,
+    policyRef,
     function (data) {
       ipapi = data && data.status === "success" ? data : null;
       step();
@@ -146,7 +178,7 @@ function queryOthers(name, ip, ippure, ipquerySelf, cb) {
   );
 
   if (!ipquery) {
-    getJSON("https://api.ipquery.io/" + encodeURIComponent(ip) + "?format=json", name, function (data) {
+    getJSON("https://api.ipquery.io/" + encodeURIComponent(ip) + "?format=json", policyRef, function (data) {
       ipquery = data && data.risk ? data : null;
       step();
     });

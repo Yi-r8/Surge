@@ -31,6 +31,8 @@ function getJSON(url, cb) {
   );
 }
 
+// policy-path 外部组节点不能用名字引用：若 Proxy 是外部节点名，换成 identifier 再测
+resolvePolicy(function () {
 getJSON("https://my.ippure.com/v1/info", function (ippure) {
   var ip = ippure && ippure.ip ? String(ippure.ip) : "";
   if (!ip) {
@@ -42,6 +44,23 @@ getJSON("https://my.ippure.com/v1/info", function (ippure) {
   }
   queryOthers(ip, ippure, null);
 });
+});
+
+function resolvePolicy(cb) {
+  if (typeof $httpAPI === "undefined" || /^(DIRECT|REJECT.*)$/i.test(policy)) return cb();
+  $httpAPI("GET", "/v1/policies", { include_external: "true" }, function (data) {
+    var list = data && data["external-policies"];
+    if (list && list.length) {
+      for (var i = 0; i < list.length; i++) {
+        if (list[i] && list[i].name === policy && list[i].identifier) {
+          policy = list[i].identifier;
+          break;
+        }
+      }
+    }
+    cb();
+  });
+}
 
 function queryOthers(ip, ippure, ipquerySelf) {
   var pending = 2;
