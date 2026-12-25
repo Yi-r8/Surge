@@ -3,11 +3,11 @@
 #!author=小慧
 #!category=工具
 #!system=ios
-#!arguments=Group:主代理-Niva,Key:,MarkIP:true,TopN:10
-#!arguments-desc=Group: 要测的策略组名 | Key: 可选，一般不用填（脚本用免鉴权接口拿组内成员） | MarkIP: IP 打码(true/false)，默认 true | TopN: 显示前几名，默认 10
+#!arguments=Group:主代理-Niva,MarkIP:true,TopN:10
+#!arguments-desc=Group: 要测的策略组名 | MarkIP: IP 打码(true/false)，默认 true | TopN: 显示前几名，默认 10
 
 [Panel]
 IP-Purity-Batch = script-name=IP-Purity-Batch, title=IP 纯净度·批量测组, content=点刷新开始批量测, style=info, update-interval=3600
 
 [Script]
-IP-Purity-Batch = type=generic, timeout=120, argument=Group={{{Group}}}&Key={{{Key}}}&MarkIP={{{MarkIP}}}&TopN={{{TopN}}}, script-path=https://raw.githubusercontent.com/Yi-r8/Surge/main/scripts/IP-Purity-Batch.js, script-update-interval=86400
+IP-Purity-Batch = type=generic, timeout=120, argument=Group={{{Group}}}&MarkIP={{{MarkIP}}}&TopN={{{TopN}}}, script-path=https://raw.githubusercontent.com/Yi-r8/Surge/main/scripts/IP-Purity-Batch.js, script-update-interval=86400
